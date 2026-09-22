@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Hasil Tes Bahasa ELPT & TEBI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .code-block {
+            background-color: #0f172a;
+            color: #38bdf8;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <div>
+        <!-- Top Navbar Header -->
+        <header class="bg-gradient-to-r from-indigo-900 via-blue-800 to-slate-900 text-white shadow-xl sticky top-0 z-30">
+            <div class="max-w-6xl mx-auto px-4 py-3.5 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/10 p-2.5 rounded-xl backdrop-blur-md border border-white/20 shadow-inner">
+                        <i class="fa-solid fa-graduation-cap text-2xl text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Portal Hasil Tes ELPT, Kursus & TEBI</h1>
+                        <p class="text-indigo-200 text-xs">Pencarian Skor & Sertifikat Peserta</p>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher Buttons -->
+                <div class="flex items-center gap-2 bg-slate-800/80 p-1.5 rounded-xl border border-white/10">
+                    <button id="navPesertaBtn" onclick="switchRole('peserta')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow">
+                        <i class="fa-solid fa-user-graduate"></i> Mode Peserta
+                    </button>
+                    <button id="navAdminBtn" onclick="switchRole('admin')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60">
+                        <i class="fa-solid fa-user-shield"></i> Portal Admin
+                    </button>
+                    <button id="navLogoutAdminBtn" onclick="logoutAdmin()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-rose-600/80 hover:bg-rose-600 text-white shadow">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Toast / Custom Notification Alert -->
+            <div id="alertBox" class="hidden mb-6 p-4 rounded-xl border text-sm font-medium flex items-center justify-between shadow-sm transition-all duration-300">
+                <div class="flex items-center gap-3">
+                    <i id="alertIcon" class="text-lg"></i>
+                    <span id="alertMsg"></span>
+                </div>
+                <button onclick="hideAlert()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- SECTION 1: HALAMAN PESERTA (Khusus Pencarian Skor & Sertifikat)           -->
+            <!-- ========================================================================= -->
+            <div id="pesertaView" class="space-y-6">
+                <!-- Welcome Banner Peserta -->
+                <div class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1 text-center md:text-left">
+                        <span class="bg-white/20 text-indigo-100 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Layanan Mandiri Peserta</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold">Cek Hasil Tes ELPT, Kursus & TEBI</h2>
+                        <p class="text-indigo-100 text-xs sm:text-sm max-w-xl">
+                            Masukkan Nomor Induk Mahasiswa (NIM) serta Password Anda untuk melihat nilai rincian Listening, Structure, Reading, dan mengunduh sertifikat resmi.
+                        </p>
+                    </div>
+                    <div class="hidden md:block text-5xl text-white/20">
+                        <i class="fa-solid fa-bolt text-amber-300"></i>
+                    </div>
+                </div>
+
+                <!-- Search Form Box -->
+                <div class="glass-card rounded-2xl shadow-lg p-5 sm:p-7 border border-slate-200">
+                    <div class="border-b border-slate-200 pb-4 mb-6">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-indigo-600"></i> Form Pencarian Skor Peserta
+                        </h3>
+                        <p class="text-slate-500 text-xs mt-0.5">Lengkapi data di bawah ini untuk memulai pencarian cepat.</p>
+                    </div>
+
+                    <!-- SEARCH FORM -->
+                    <form id="searchForm" onsubmit="handleSearch(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            
+                            <!-- 1. Category Filter -->
+                            <div>
+                                <label for="categoryFilter" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-layer-group text-slate-400 mr-1"></i> Kategori Tes
+                                </label>
+                                <select id="categoryFilter" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition font-medium">
+                                    <option value="ALL">🔍 Cari di Semua Jenis Tes (Cepat)</option>
+                                    <option value="tes_kursus">📄 1. Tes Kursus ELPT</option>
+                                    <option value="tes_elpt">📄 2. Tes ELPT</option>
+                                    <option value="tes_tebi_2024">📄 3. Tes TEBI 2024</option>
+                                    <option value="tes_tebi_2025">📄 4. Tes TEBI 2025</option>
+                                    <option value="tes_tebi_2026">📄 5. Tes TEBI 2026</option>
+                                </select>
+                            </div>
+
+                            <!-- 2. NIM Input -->
+                            <div>
+                                <label for="keywordInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-id-card text-slate-400 mr-1"></i> NIM Peserta
+                                </label>
+                                <input type="text" id="keywordInput" required placeholder="Masukkan NIM Anda..." class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition font-medium">
+                            </div>
+
+                            <!-- 3. Password Input -->
+                            <div>
+                                <label for="passwordInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-key text-slate-400 mr-1"></i> Password Peserta
+                                </label>
+                                <div class="relative">
+                                    <input type="password" id="passwordInput" placeholder="Masukkan Password..." class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl p-3 pr-10 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition font-medium">
+                                    <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600">
+                                        <i id="passEye" class="fa-solid fa-eye text-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+                            <button type="button" onclick="resetForm()" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                            </button>
+                            <button type="submit" id="btnSearch" class="px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-magnifying-glass"></i> Cari Hasil Tes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="loadingState" class="hidden text-center py-12 glass-card rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-600 border-t-transparent mb-3"></div>
+                    <p class="text-slate-800 font-bold text-sm">Memeriksa Database Hasil Tes...</p>
+                    <p class="text-slate-400 text-xs mt-1">Mengambil data dari memori backend super cepat...</p>
+                </div>
+
+                <!-- RESULTS SECTION -->
+                <div id="resultSection" class="hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-square-poll-vertical text-emerald-600"></i> Hasil Pencarian Skor Anda
+                        </h3>
+                        <span id="resultCount" class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold">0 Data Ditemukan</span>
+                    </div>
+
+                    <!-- Cards Holder -->
+                    <div id="resultCards" class="grid grid-cols-1 gap-6"></div>
+                </div>
+
+                <!-- EMPTY STATE -->
+                <div id="emptyState" class="hidden text-center py-12 glass-card rounded-2xl border border-dashed border-slate-300">
+                    <div class="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h4 class="text-slate-800 font-bold text-base">Data Tidak Ditemukan</h4>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1 max-w-md mx-auto">
+                        Pastikan NIM dan Password yang dimasukkan sudah benar, atau periksa pilihan Kategori Tes.
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- ========================================================================= -->
+            <!-- SECTION 2: HALAMAN ADMIN (Setelan URL & Panduan Setup Google Sheets)     -->
+            <!-- ========================================================================= -->
+            <div id="adminView" class="hidden space-y-6">
+
+                <!-- Admin Sub Navigation Tabs -->
+                <div class="flex border-b border-slate-200 gap-2 overflow-x-auto">
+                    <button id="adminTabUrlBtn" onclick="switchAdminTab('url')" class="px-5 py-2.5 font-bold text-sm border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-sliders"></i> Setelan URL Web App
+                    </button>
+                    <button id="adminTabGuideBtn" onclick="switchAdminTab('guide')" class="px-5 py-2.5 font-medium text-sm text-slate-500 hover:text-indigo-600 border-b-2 border-transparent flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-bolt text-amber-500"></i> Panduan Backend Cepat (Apps Script)
+                    </button>
+                </div>
+
+                <!-- ADMIN TAB 1: SETELAN URL SCRIPT -->
+                <div id="adminUrlSubTab" class="space-y-6">
+                    <div class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 border border-slate-200">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-link"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg font-bold text-slate-800">Pengaturan URL Backend Apps Script</h2>
+                                    <p class="text-slate-500 text-xs">Konfigurasi endpoint Web App Google Apps Script untuk menghubungkan file Google Sheets.</p>
+                                </div>
+                            </div>
+                            <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold transition flex items-center gap-2 border border-slate-200">
+                                <i class="fa-solid fa-lock"></i> Kunci Admin
+                            </button>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                    URL Exec Google Apps Script (berakhiran /exec)
+                                </label>
+                                <input type="text" id="adminScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full text-xs sm:text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none font-mono">
+                                <p class="text-[11px] text-slate-500 mt-1.5">
+                                    <i class="fa-solid fa-circle-info mr-1"></i> URL ini disimpan secara otomatis di LocalStorage browser Anda.
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-2">
+                                <button onclick="saveAdminScriptUrl()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm px-6 py-2.5 rounded-xl font-bold shadow transition flex items-center gap-2">
+                                    <i class="fa-solid fa-floppy-disk"></i> Simpan URL Script
+                                </button>
+                                <button onclick="testConnection()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm px-5 py-2.5 rounded-xl font-bold transition flex items-center gap-2">
+                                    <i class="fa-solid fa-plug"></i> Tes Uji Kecepatan Endpoint
+                                </button>
+                                <button onclick="clearScriptUrl()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm px-4 py-2.5 rounded-xl font-semibold transition">
+                                    Reset URL
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Connection Status Widget -->
+                        <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div id="adminStatusDot" class="w-3 h-3 rounded-full bg-rose-500"></div>
+                                <div>
+                                    <p id="adminStatusText" class="text-xs font-bold text-slate-800">Status: Belum Terhubung</p>
+                                    <p id="adminStatusDetail" class="text-[11px] text-slate-500">Silakan masukkan URL Web App yang sah di atas.</p>
+                                </div>
+                            </div>
+                            <span id="adminPingBadge" class="text-[11px] bg-slate-200 text-slate-600 px-2.5 py-1 rounded-md font-mono">Ping: -</span>
+                        </div>
+                    </div>
+
+                    <!-- CARD PENGATURAN PASSWORD ADMIN -->
+                    <div class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 border border-slate-200">
+                        <div class="flex items-center gap-3 border-b border-slate-200 pb-4 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800">Pengamanan Login Admin</h2>
+                                <p class="text-slate-500 text-xs">Ubah password akses Portal Admin untuk menjaga keamanan konfigurasi Anda.</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="changeAdminPassword(event)" class="space-y-4 max-w-md">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Password Admin Baru</label>
+                                <input type="password" id="newAdminPasswordInput" required placeholder="Masukkan password baru..." class="w-full text-xs sm:text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm px-6 py-2.5 rounded-xl font-bold shadow transition flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved"></i> Simpan Password Baru
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ADMIN TAB 2: PANDUAN DEPLOYMENT TEROPTIMASI -->
+                <div id="adminGuideSubTab" class="hidden space-y-6">
+                    <div class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 space-y-6 border border-slate-200">
+                        <div>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">Panduan Performa Tinggi (Ultra Fast)</span>
+                            <h2 class="text-xl font-extrabold text-slate-800 mt-2 flex items-center gap-2">
+                                <i class="fa-solid fa-gauge-high text-indigo-600"></i> Solusi Mempercepat Pencarian Data (0.3 - 0.5 Detik)
+                            </h2>
+                            <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                                Kode Google Apps Script di bawah telah diperbarui dengan fitur **CacheService** (Menyimpan data di RAM Apps Script) dan mendukung strategi **1 Spreadsheet Utama Multi-Tab**.
+                            </p>
+                        </div>
+
+                        <!-- Optimization Tip Box -->
+                        <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200 text-indigo-900 text-xs sm:text-sm space-y-2">
+                            <h4 class="font-bold flex items-center gap-2 text-indigo-950">
+                                <i class="fa-solid fa-lightbulb text-amber-500 text-base"></i> 2 Metode Mempercepat Pencarian:
+                            </h4>
+                            <ul class="list-disc list-inside space-y-1.5 text-indigo-900 font-medium pl-1">
+                                <li><strong>Metode A (Rekomendasi Terbaik):</strong> Gabungkan ke dalam <u>1 File Spreadsheet Utama</u> dengan 5 Tab Worksheet (dinamai: <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 font-mono text-[11px]">tes_kursus</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 font-mono text-[11px]">tes_elpt</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 font-mono text-[11px]">tes_tebi_2024</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 font-mono text-[11px]">tes_tebi_2025</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 font-mono text-[11px]">tes_tebi_2026</code>). Ini memangkas waktu dari 8 detik menjadi 0.5 detik!</li>
+                                <li><strong>Metode B (Otomatis Caching):</strong> Kode di bawah secara otomatis mengaktifkan fitur <strong>`CacheService`</strong>. Pencarian pertama akan membaca Spreadsheet, dan pencarian berikutnya akan menggunakan RAM cache instan!</li>
+                            </ul>
+                        </div>
+
+                        <!-- Step 1 -->
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs sm:text-sm">
+                            <h3 class="font-bold text-indigo-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
+                                Header Kolom Wajib pada Tab Google Sheets
+                            </h3>
+                            <p class="text-slate-600">
+                                Pastikan Baris Pertama (Header) pada setiap Tab Google Sheets persis seperti kolom di bawah ini:
+                            </p>
+                            <div class="bg-slate-200 p-2.5 rounded-lg font-mono text-[11px] text-slate-800 overflow-x-auto">
+                                NIM | Nama | Password | Tanggal_Tes | Listening | Structure | Reading | Conv_Listening | Conv_Structure | Conv_Reading | Total_Score | Link_Sertifikat | Nama_Sertifikat
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm">
+                            <h3 class="font-bold text-indigo-900 flex items-center gap-2 mb-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">2</span>
+                                Kode Google Apps Script Teroptimasi (`Code.gs`)
+                            </h3>
+                            <p class="text-slate-600 mb-3">
+                                Salin kode di bawah ini dan tempel ke editor <a href="https://script.google.com" target="_blank" class="text-indigo-600 underline font-bold">script.google.com</a> Anda:
+                            </p>
+
+                            <!-- Copyable Code Block -->
+                            <div class="relative">
+                                <button onclick="copyGasCode()" class="absolute top-3 right-3 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow transition flex items-center gap-1 z-10">
+                                    <i class="fa-solid fa-copy"></i> Salin Kode Cepat
+                                </button>
+                                <pre id="gasCode" class="code-block p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800">
+function doGet(e) {
+  var keyword = (e.parameter.keyword || "").trim().toLowerCase();
+  var password = (e.parameter.password || "").trim();
+  var category = e.parameter.category || "ALL";
+
+  if (keyword === "ping_test") {
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", message: "pong" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // OPTION A (DISARANKAN PAKAI 1 SPREADSHEET UTAMA MULTI-TAB)
+  // Masukkan 1 ID Spreadsheet utama jika digabung dalam 1 file dengan 5 Tab Name:
+  // ('tes_kursus', 'tes_elpt', 'tes_tebi_2024', 'tes_tebi_2025', 'tes_tebi_2026')
+  var SINGLE_MAIN_SPREADSHEET_ID = "GANTI_WITH_SPREADSHEET_ID_UTAMA";
+
+  // OPTION B (JIKA TETAP MEMAKAI 5 FILE SPREADSHEET TERPISAH)
+  var SHEET_IDS = {
+    'tes_kursus': 'GANTI_WITH_SPREADSHEET_ID_1',
+    'tes_elpt': 'GANTI_WITH_SPREADSHEET_ID_2',
+    'tes_tebi_2024': 'GANTI_WITH_SPREADSHEET_ID_3',
+    'tes_tebi_2025': 'GANTI_WITH_SPREADSHEET_ID_4',
+    'tes_tebi_2026': 'GANTI_WITH_SPREADSHEET_ID_5'
+  };
+
+  var cache = CacheService.getScriptCache();
+  var results = [];
+
+  // PENGGUNAAN OPTION A (Single Spreadsheet)
+  if (SINGLE_MAIN_SPREADSHEET_ID && SINGLE_MAIN_SPREADSHEET_ID.indexOf("GANTI_") !== 0) {
+    results = searchInSingleSpreadsheet(SINGLE_MAIN_SPREADSHEET_ID, keyword, password, category, cache);
+  } else {
+    // PENGGUNAAN OPTION B (Multiple Spreadsheets)
+    for (var key in SHEET_IDS) {
+      if (category !== "ALL" && category !== key) continue;
+      var items = getSheetDataCached(key, SHEET_IDS[key], null, cache);
+      if (items) {
+        filterResults(items, keyword, password, results);
+      }
+    }
+  }
+
+  var output = JSON.stringify({ status: "success", data: results });
+  return ContentService.createTextOutput(output).setMimeType(ContentService.MimeType.JSON);
+}
+
+function searchInSingleSpreadsheet(spreadsheetId, keyword, password, category, cache) {
+  var results = [];
+  var categories = ['tes_kursus', 'tes_elpt', 'tes_tebi_2024', 'tes_tebi_2025', 'tes_tebi_2026'];
+  
+  try {
+    var ss = SpreadsheetApp.openById(spreadsheetId);
+    for (var c = 0; c < categories.length; c++) {
+      var key = categories[c];
+      if (category !== "ALL" && category !== key) continue;
+      
+      var items = getSheetDataCached(key, spreadsheetId, ss, cache);
+      if (items) {
+        filterResults(items, keyword, password, results);
+      }
+    }
+  } catch(e) {}
+  
+  return results;
+}
+
+function filterResults(items, keyword, password, resultsArray) {
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var nimMatch = String(item.nim || "").trim().toLowerCase() === keyword;
+    var passMatch = !password || String(item.password || "").trim() === password;
+    if (nimMatch && passMatch) {
+      resultsArray.push(item);
+    }
+  }
+}
+
+function getSheetDataCached(sheetKey, spreadsheetId, openedSS, cache) {
+  var cacheKey = "data_v2_" + sheetKey;
+  var cached = cache.get(cacheKey);
+  if (cached) {
+    try { return JSON.parse(cached); } catch(e){}
+  }
+
+  try {
+    var ss = openedSS || SpreadsheetApp.openById(spreadsheetId);
+    var sheet = ss.getSheetByName(sheetKey) || ss.getSheets()[0];
+    if (!sheet) return null;
+    
+    var data = sheet.getDataRange().getValues();
+    var parsed = [];
+
+    for (var i = 1; i < data.length; i++) {
+      var row = data[i];
+      if (!row[0]) continue;
+      parsed.push({
+        kategori: sheetKey,
+        nim: String(row[0] || "").trim(),
+        nama: String(row[1] || "").trim(),
+        password: String(row[2] || "").trim(),
+        tanggal_tes: formatDate(row[3]),
+        listening: row[4] || "0",
+        structure: row[5] || "0",
+        reading: row[6] || "0",
+        convert_listening: row[7] || "0",
+        convert_structure: row[8] || "0",
+        convert_reading: row[9] || "0",
+        score: row[10] || "0",
+        link_sertifikat: row[11] || "",
+        nama_sertifikat: row[12] || "Sertifikat_Tes.pdf"
+      });
+    }
+
+    // Cache disimpan selama 15 menit (900 detik)
+    try {
+      cache.put(cacheKey, JSON.stringify(parsed), 900);
+    } catch(err) {}
+
+    return parsed;
+  } catch(err) {
+    return null;
+  }
+}
+
+function formatDate(val) {
+  if (!val) return "-";
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+  }
+  return String(val);
+}
+
+// Panggil fungsi ini jika Anda habis mengedit nilai di Google Sheet & ingin hapus Cache
+function clearAllCache() {
+  var cache = CacheService.getScriptCache();
+  cache.removeAll(['data_v2_tes_kursus', 'data_v2_tes_elpt', 'data_v2_tes_tebi_2024', 'data_v2_tes_tebi_2025', 'data_v2_tes_tebi_2026']);
+}</pre>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm">
+                            <h3 class="font-bold text-indigo-900 flex items-center gap-2 mb-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">3</span>
+                                Memperbarui Deployment (New Version)
+                            </h3>
+                            <p class="text-slate-600">
+                                Setelah memperbarui kode di Apps Script: Klik tombol <strong>Deploy &gt; Manage deployments</strong>, klik ikon pensil (Edit), pilih versi <strong>New version</strong>, lalu klik <strong>Deploy</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- CERTIFICATE PREVIEW MODAL -->
+    <div id="certModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4 sm:p-6 transition-all duration-300">
+        <div class="bg-white rounded-2xl max-w-3xl w-full h-[85vh] max-h-[700px] flex flex-col shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg border border-emerald-500/30">
+                        <i class="fa-solid fa-certificate"></i>
+                    </div>
+                    <div>
+                        <h3 id="modalCertName" class="font-bold text-sm sm:text-base text-slate-100 truncate max-w-xs sm:max-w-md">Sertifikat_Tes.pdf</h3>
+                        <p class="text-[11px] text-slate-400">Pratinjau Sertifikat Resmi Peserta</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Iframe Preview) -->
+            <div class="flex-1 bg-slate-100 relative">
+                <iframe id="modalIframe" class="w-full h-full border-0" src="about:blank" title="Pratinjau Sertifikat"></iframe>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-indigo-500"></i> Jika pratinjau tidak muncul, silakan unduh langsung.
+                </p>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">
+                        Tutup
+                    </button>
+                    <a id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">
+                        <i class="fa-solid fa-download"></i> Unduh / Buka Dokumen
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN AUTHENTICATION MODAL -->
+    <div id="adminAuthModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-slate-100 animate-in fade-in zoom-in duration-200">
+            <button onclick="closeAdminAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shadow-inner">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-slate-800 text-base">Akses Portal Admin</h3>
+                    <p class="text-xs text-slate-500">Masukkan Password untuk masuk ke Pengaturan System</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="adminAuthPassword" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Password Admin</label>
+                    <div class="relative">
+                        <input type="password" id="adminAuthPassword" required placeholder="Masukkan password admin..." class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl p-3 pr-10 focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                        <button type="button" onclick="toggleAdminPassEye()" class="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600">
+                            <i id="adminPassEyeIcon" class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                    <div id="adminAuthError" class="hidden text-rose-600 text-xs mt-2 flex items-center gap-1 font-semibold">
+                        <i class="fa-solid fa-circle-exclamation"></i> <span id="adminAuthErrorText">Password salah!</span>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-100 text-[11px] text-indigo-900 flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-indigo-500 mt-0.5"></i>
+                    <div>
+                        <strong>Petunjuk:</strong> Password default bawaan sistem adalah <code class="bg-indigo-100 px-1 py-0.5 rounded text-indigo-800 font-mono font-bold">admin123</code>.
+                    </div>
+                </div>
+
+                <div class="flex gap-3 justify-end pt-2">
+                    <button type="button" onclick="closeAdminAuthModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-indigo-500/25">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>© 2026 Portal Hasil Tes ELPT, Kursus & TEBI.</p>
+            <p class="text-slate-400">Sistem Informasi Hasil Tes & Sertifikat Online</p>
+        </div>
+    </footer>
+
+    <script>
+        const CATEGORY_MAP = {
+            'tes_kursus': 'Tes Kursus ELPT',
+            'tes_elpt': 'Tes ELPT',
+            'tes_tebi_2024': 'Tes TEBI 2024',
+            'tes_tebi_2025': 'Tes TEBI 2025',
+            'tes_tebi_2026': 'Tes TEBI 2026'
+        };
+
+        const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-Gqe8mRvxoMeteFA3lA8Iwjx9kQINV-0lYAjAuWigMBxi63DlH7RCoduZBe6Kw7jP/exec"; 
+        let currentScriptUrl = localStorage.getItem('gas_script_url') || DEFAULT_SCRIPT_URL;
+
+        // Otentikasi Admin State
+        let isAdminAuthenticated = false;
+        let getAdminPassword = () => localStorage.getItem('admin_access_password') || 'admin123';
+
+        window.onload = function() {
+            if (currentScriptUrl) {
+                document.getElementById('adminScriptUrlInput').value = currentScriptUrl;
+            }
+            updateAdminStatusWidget();
+        };
+
+        // Switch Role: Peserta vs Admin dengan Proteksi Password
+        function switchRole(role) {
+            const pesertaView = document.getElementById('pesertaView');
+            const adminView = document.getElementById('adminView');
+            const navPesertaBtn = document.getElementById('navPesertaBtn');
+            const navAdminBtn = document.getElementById('navAdminBtn');
+            const navLogoutAdminBtn = document.getElementById('navLogoutAdminBtn');
+
+            if (role === 'peserta') {
+                pesertaView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                navPesertaBtn.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow";
+                navAdminBtn.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60";
+                navLogoutAdminBtn.classList.add('hidden');
+            } else {
+                if (!isAdminAuthenticated) {
+                    openAdminAuthModal();
+                    return;
+                }
+
+                pesertaView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                navPesertaBtn.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60";
+                navAdminBtn.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow";
+                navLogoutAdminBtn.classList.remove('hidden');
+            }
+            hideAlert();
+        }
+
+        function openAdminAuthModal() {
+            document.getElementById('adminAuthPassword').value = '';
+            document.getElementById('adminAuthError').classList.add('hidden');
+            document.getElementById('adminAuthModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminAuthPassword').focus(), 100);
+        }
+
+        function closeAdminAuthModal() {
+            document.getElementById('adminAuthModal').classList.add('hidden');
+        }
+
+        function toggleAdminPassEye() {
+            const input = document.getElementById('adminAuthPassword');
+            const icon = document.getElementById('adminPassEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash text-sm';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye text-sm';
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const inputPass = document.getElementById('adminAuthPassword').value;
+            const correctPass = getAdminPassword();
+
+            if (inputPass === correctPass) {
+                isAdminAuthenticated = true;
+                closeAdminAuthModal();
+                switchRole('admin');
+                showAlert('success', 'Berhasil masuk ke Portal Admin!');
+            } else {
+                const errBox = document.getElementById('adminAuthError');
+                document.getElementById('adminAuthErrorText').innerText = 'Password Admin salah! Silakan coba lagi.';
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            switchRole('peserta');
+            showAlert('info', 'Sesi Admin telah dikunci/diakhiri.');
+        }
+
+        function changeAdminPassword(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('newAdminPasswordInput').value.trim();
+            if (!newPass) {
+                showAlert('error', 'Password tidak boleh kosong!');
+                return;
+            }
+
+            localStorage.setItem('admin_access_password', newPass);
+            document.getElementById('newAdminPasswordInput').value = '';
+            showAlert('success', 'Password Admin berhasil diperbarui!');
+        }
+
+        function switchAdminTab(subTab) {
+            const adminUrlSubTab = document.getElementById('adminUrlSubTab');
+            const adminGuideSubTab = document.getElementById('adminGuideSubTab');
+            const adminTabUrlBtn = document.getElementById('adminTabUrlBtn');
+            const adminTabGuideBtn = document.getElementById('adminTabGuideBtn');
+
+            if (subTab === 'url') {
+                adminUrlSubTab.classList.remove('hidden');
+                adminGuideSubTab.classList.add('hidden');
+                adminTabUrlBtn.className = "px-5 py-2.5 font-bold text-sm border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 whitespace-nowrap";
+                adminTabGuideBtn.className = "px-5 py-2.5 font-medium text-sm text-slate-500 hover:text-indigo-600 border-b-2 border-transparent flex items-center gap-2 whitespace-nowrap";
+            } else {
+                adminUrlSubTab.classList.add('hidden');
+                adminGuideSubTab.classList.remove('hidden');
+                adminTabUrlBtn.className = "px-5 py-2.5 font-medium text-sm text-slate-500 hover:text-indigo-600 border-b-2 border-transparent flex items-center gap-2 whitespace-nowrap";
+                adminTabGuideBtn.className = "px-5 py-2.5 font-bold text-sm border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 whitespace-nowrap";
+            }
+        }
+
+        function saveAdminScriptUrl() {
+            const val = document.getElementById('adminScriptUrlInput').value.trim();
+            if (val) {
+                localStorage.setItem('gas_script_url', val);
+                currentScriptUrl = val;
+                showAlert('success', 'URL Web App Google Apps Script berhasil disimpan!');
+            } else {
+                localStorage.removeItem('gas_script_url');
+                currentScriptUrl = DEFAULT_SCRIPT_URL;
+                showAlert('info', 'URL dikosongkan.');
+            }
+            updateAdminStatusWidget();
+        }
+
+        function clearScriptUrl() {
+            document.getElementById('adminScriptUrlInput').value = '';
+            localStorage.removeItem('gas_script_url');
+            currentScriptUrl = '';
+            updateAdminStatusWidget();
+            showAlert('info', 'URL dikosongkan.');
+        }
+
+        function updateAdminStatusWidget() {
+            const dot = document.getElementById('adminStatusDot');
+            const text = document.getElementById('adminStatusText');
+            const detail = document.getElementById('adminStatusDetail');
+
+            if (currentScriptUrl) {
+                dot.className = "w-3 h-3 rounded-full bg-emerald-500 animate-pulse";
+                text.innerText = "Status: URL Terpasang";
+                detail.innerText = currentScriptUrl;
+            } else {
+                dot.className = "w-3 h-3 rounded-full bg-rose-500";
+                text.innerText = "Status: URL Belum Diatur";
+                detail.innerText = "Masukkan URL Web App Apps Script di atas untuk mengaktifkan sistem.";
+            }
+        }
+
+        async function testConnection() {
+            if (!currentScriptUrl) {
+                showAlert('error', 'Silakan masukkan dan simpan URL Script terlebih dahulu.');
+                return;
+            }
+
+            const startTime = Date.now();
+            showAlert('info', 'Menguji kecepatan koneksi ke endpoint Apps Script...');
+
+            try {
+                const resp = await fetch(`${currentScriptUrl}?action=search&keyword=ping_test`);
+                const pingTime = Date.now() - startTime;
+                
+                document.getElementById('adminPingBadge').innerText = `Ping: ${pingTime} ms`;
+                showAlert('success', `Koneksi Berhasil! Endpoint merespon cepat dalam ${pingTime} ms.`);
+            } catch (err) {
+                showAlert('error', 'Gagal terhubung dengan endpoint Apps Script: ' + err.message);
+            }
+        }
+
+        function togglePassVisibility() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('passEye');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash text-sm';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye text-sm';
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('searchForm').reset();
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            hideAlert();
+        }
+
+        function showAlert(type, message) {
+            const box = document.getElementById('alertBox');
+            const icon = document.getElementById('alertIcon');
+            const msg = document.getElementById('alertMsg');
+
+            box.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+
+            if (type === 'error') {
+                box.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-500';
+            } else if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-500';
+            } else {
+                box.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-500';
+            }
+
+            msg.innerText = message;
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBox').classList.add('hidden');
+        }
+
+        async function handleSearch(e) {
+            e.preventDefault();
+            hideAlert();
+
+            const category = document.getElementById('categoryFilter').value;
+            const keyword = document.getElementById('keywordInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+
+            if (!keyword) {
+                showAlert('error', 'Silakan masukkan NIM peserta!');
+                return;
+            }
+
+            if (!currentScriptUrl) {
+                showAlert('error', 'Sistem belum terhubung dengan URL Apps Script. Silakan hubungi Admin.');
+                return;
+            }
+
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+
+            try {
+                let results = [];
+                const url = `${currentScriptUrl}?action=search&keyword=${encodeURIComponent(keyword)}&password=${encodeURIComponent(password)}&category=${encodeURIComponent(category)}`;
+                const resp = await fetch(url);
+                const data = await resp.json();
+
+                if (data.status === 'success') {
+                    results = data.data;
+                } else if (data.status === 'not_found') {
+                    results = [];
+                } else {
+                    throw new Error(data.message || 'Gagal mengambil data dari server.');
+                }
+
+                document.getElementById('loadingState').classList.add('hidden');
+
+                if (results && results.length > 0) {
+                    renderResults(results);
+                } else {
+                    document.getElementById('emptyState').classList.remove('hidden');
+                }
+
+            } catch (err) {
+                document.getElementById('loadingState').classList.add('hidden');
+                showAlert('error', 'Terjadi kesalahan saat memproses data: ' + err.message);
+            }
+        }
+
+        function renderResults(dataList) {
+            const container = document.getElementById('resultCards');
+            container.innerHTML = '';
+
+            document.getElementById('resultCount').innerText = `${dataList.length} Data Ditemukan`;
+
+            dataList.forEach(item => {
+                const categoryLabel = CATEGORY_MAP[item.kategori] || item.kategori;
+                
+                const card = document.createElement('div');
+                card.className = "glass-card rounded-2xl p-6 shadow-md border border-slate-200 transition duration-200 hover:shadow-lg";
+
+                card.innerHTML = `
+                    <div class="flex flex-col lg:flex-row justify-between lg:items-center border-b border-slate-200 pb-4 mb-4 gap-4">
+                        <div>
+                            <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                                <i class="fa-solid fa-file-lines mr-1"></i> ${categoryLabel}
+                            </span>
+                            <h4 class="text-lg font-extrabold text-slate-900">${escapeHtml(item.nama)}</h4>
+                            <p class="text-xs text-slate-500 flex flex-wrap items-center gap-3 mt-1">
+                                <span><i class="fa-solid fa-id-badge text-slate-400 mr-1"></i> NIM: <strong class="text-slate-800">${escapeHtml(item.nim)}</strong></span>
+                                <span>•</span>
+                                <span><i class="fa-solid fa-calendar-day text-slate-400 mr-1"></i> Tanggal Tes: <strong class="text-slate-800">${escapeHtml(item.tanggal_tes)}</strong></span>
+                            </p>
+                        </div>
+                        
+                        <!-- Total Score Banner -->
+                        <div class="bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-4 rounded-2xl text-center self-start lg:self-auto min-w-[150px] shadow-md">
+                            <span class="text-[10px] uppercase font-extrabold tracking-wider text-indigo-200 block">Total Score</span>
+                            <span class="text-3xl font-black">${escapeHtml(String(item.score))}</span>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <p class="text-xs text-slate-500 font-semibold">Section 1: Listening</p>
+                            <div class="flex justify-between items-baseline mt-1.5">
+                                <span class="text-xs font-bold text-slate-700">Benar: ${escapeHtml(String(item.listening))}</span>
+                                <span class="text-xs bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded font-bold">Konversi: ${escapeHtml(String(item.convert_listening))}</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <p class="text-xs text-slate-500 font-semibold">Section 2: Structure</p>
+                            <div class="flex justify-between items-baseline mt-1.5">
+                                <span class="text-xs font-bold text-slate-700">Benar: ${escapeHtml(String(item.structure))}</span>
+                                <span class="text-xs bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded font-bold">Konversi: ${escapeHtml(String(item.convert_structure))}</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <p class="text-xs text-slate-500 font-semibold">Section 3: Reading</p>
+                            <div class="flex justify-between items-baseline mt-1.5">
+                                <span class="text-xs font-bold text-slate-700">Benar: ${escapeHtml(String(item.reading))}</span>
+                                <span class="text-xs bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded font-bold">Konversi: ${escapeHtml(String(item.convert_reading))}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Certificate Footer Action -->
+                    <div class="flex flex-col sm:flex-row justify-between items-center pt-3 gap-3 border-t border-slate-100">
+                        <div class="text-xs text-slate-500 flex items-center gap-1.5 w-full sm:w-auto">
+                            <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
+                            <span class="truncate max-w-xs font-medium">${escapeHtml(item.nama_sertifikat || 'Sertifikat_Tes.pdf')}</span>
+                        </div>
+                        ${item.link_sertifikat ? `
+                            <button onclick="openCertModal('${escapeHtml(item.nama_sertifikat)}', '${escapeHtml(item.link_sertifikat)}')" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                                <i class="fa-solid fa-certificate"></i> Lihat / Unduh Sertifikat
+                            </button>
+                        ` : `
+                            <span class="text-xs text-slate-400 italic">Sertifikat belum dipublikasi</span>
+                        `}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            document.getElementById('resultSection').classList.remove('hidden');
+        }
+
+        function openCertModal(name, url) {
+            document.getElementById('modalCertName').innerText = name || 'Sertifikat_Tes.pdf';
+            
+            let embedUrl = url;
+            if (url && url.includes('drive.google.com')) {
+                if (url.includes('/view')) {
+                    embedUrl = url.replace(/\/view.*/, '/preview');
+                } else if (!url.includes('/preview')) {
+                    embedUrl = url.replace(/\/edit.*/, '/preview');
+                }
+            }
+            
+            const iframe = document.getElementById('modalIframe');
+            if (iframe) {
+                iframe.src = embedUrl;
+            }
+            
+            const downloadBtn = document.getElementById('modalDownloadBtn');
+            if (downloadBtn) {
+                downloadBtn.href = url;
+            }
+            
+            document.getElementById('certModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            const iframe = document.getElementById('modalIframe');
+            if (iframe) {
+                iframe.src = 'about:blank';
+            }
+            document.getElementById('certModal').classList.add('hidden');
+        }
+
+        function copyGasCode() {
+            const codeText = document.getElementById('gasCode').innerText;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = codeText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            showAlert('success', 'Kode Google Apps Script berhasil disalin!');
+        }
+
+        function escapeHtml(str) {
+            if(!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
